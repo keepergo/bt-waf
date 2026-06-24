@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网站数据统计</title>
+    <style>
+        /* ===== CSS 变量定义 ===== */
+        :root {
+            --primary-color: #20a53a;
+            --primary-bg-active: #e3f1ea;
+            --primary-bg-hover: #cee8db;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --font-base: 14px;
+            --font-small: 12px;
+            --font-medium: 16px;
+            --font-large: 18px;
+        }
+
+        /* ===== 布局容器 ===== */
+        .bt-w-main {
+            width: 1000px;
+            height: 660px;
+        }
+
+        .soft-man-con .title {
+            height: 30px;
+            line-height: 30px;
+        }
+
+        .mr16 {
+            margin-right: 16px;
+        }
+
+        .logs-content {
+            position: relative;
+        }
+
+        .logs-content:hover .full {
+            display: block;
+        }
+
+        .logs-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== 统计容器 ===== */
+        .stats-container {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 16px;
+            justify-content: flex-start;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .skeleton-container {
+            display: block;
+        }
+
+        .content-container {
+            display: none;
+        }
+
+        /* ===== 骨架屏 ===== */
+        .stats-skeleton {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .stat-item-skeleton {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 0;
+            border-radius: 8px;
+        }
+
+        .stat-label-skeleton {
+            width: 60px;
+            height: 16px;
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            animation: loading 1.5s infinite ease-in-out;
+        }
+
+        .stat-value-skeleton {
+            width: 120px;
+            height: 32px;
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            animation: loading 1.5s infinite ease-in-out .2s;
+        }
+
+        .stat-comparison-skeleton {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-comparison-line-skeleton {
+            width: 100px;
+            height: 14px;
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            animation: loading 1.5s infinite ease-in-out .4s;
+        }
+
+        .chart-skeleton {
+            border-radius: 8px;
+        }
+
+        .chart-header-skeleton {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .chart-title-skeleton {
+            width: 150px;
+            height: 24px;
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            animation: loading 1.5s infinite ease-in-out;
+        }
+
+        .chart-tabs-skeleton {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chart-tab-skeleton {
+            width: 60px;
+            height: 32px;
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            animation: loading 1.5s infinite ease-in-out .2s;
+        }
+
+        .chart-container-skeleton {
+            width: 100%;
+            height: 190px;
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            animation: loading 1.5s infinite ease-in-out .4s;
+        }
+
+        /* ===== 加载动画 ===== */
+        @keyframes loading {
+            0%, 100% {
+                opacity: .6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ===== 暗色模式 ===== */
+        @media (prefers-color-scheme: dark) {
+            .chart-skeleton,
+            .stat-item-skeleton {
+                background-color: #2d2d2d;
+            }
+
+            .chart-container-skeleton,
+            .chart-tab-skeleton,
+            .chart-title-skeleton,
+            .stat-comparison-line-skeleton,
+            .stat-label-skeleton,
+            .stat-value-skeleton {
+                background-color: #404040;
+            }
+        }
+
+        /* ===== 通用组件 ===== */
+        .btlink {
+            font-size: 12px;
+        }
+
+        .plugin-default-button {
+            background-color: transparent !important;
+            color: #666 !important;
+            border: 1px solid #dcdfe6 !important;
+        }
+
+        .plugin-default-button:hover {
+            background-color: #e9f6eb !important;
+            color: #20a53a !important;
+            border-color: #bce4c4 !important;
+        }
+
+        .plugin-default-button:active {
+            border-color: #20a53a !important;
+        }
+
+        /* ===== 统计项 ===== */
+        .stat-item {
+            padding: 12px;
+            background: 0 0;
+            border-radius: 0;
+            text-align: left;
+            border: none;
+            min-width: 120px;
+        }
+
+        .stat-refresh {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 22px 12px 12px;
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+            font-size: var(--font-small);
+        }
+
+        .stat-label .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: breathe 2s infinite;
+        }
+
+        @keyframes breathe {
+            0% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, .7);
+                transform: scale(1);
+            }
+            70% {
+                box-shadow: 0 0 0 6px rgba(76, 175, 80, 0);
+                transform: scale(1.1);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+                transform: scale(1);
+            }
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-comparison {
+            font-size: var(--font-small);
+            color: var(--text-light);
+        }
+
+        /* ===== 图表区域 ===== */
+        .chart-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-section h2 {
+            font-size: var(--font-medium);
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .chart-tabs {
+            display: flex;
+            margin-bottom: 0;
+        }
+
+        .chart-tab {
+            padding: 0 16px;
+            height: 28px;
+            line-height: 27px;
+            cursor: pointer;
+            border: 1px solid #dcdfe6;
+            border-radius: 0;
+            background: #fff;
+            transition: all .3s;
+            color: var(--text-secondary);
+            font-size: var(--font-small);
+        }
+
+        .chart-tab:first-child {
+            border-radius: 4px 0 0 4px;
+        }
+
+        .chart-tab:last-child {
+            border-radius: 0 4px 4px 0;
+        }
+
+        .chart-tab:not(:last-child) {
+            border-right: none;
+        }
+
+        .chart-tab:hover {
+            color: var(--primary-color);
+        }
+
+        .chart-tab.active {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            background-color: var(--primary-bg-active);
+        }
+
+        .chart-tab.active + .chart-tab {
+            border-left-color: var(--primary-color);
+        }
+
+        .chart-container {
+            height: 170px;
+            background: #fff;
+            border-radius: 4px;
+            color: var(--text-light);
+            font-size: var(--font-base);
+        }
+
+        /* ===== 按钮通用 ===== */
+        button {
+            font-size: var(--font-base);
+            color: var(--text-secondary);
+            transition: all .3s ease;
+        }
+
+        button:hover {
+            background-color: var(--primary-bg-hover);
+            color: var(--primary-color);
+        }
+
+        button.active {
+            background-color: var(--primary-bg-active);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .mt10 {
+            margin-top: 10px;
+        }
+
+        .mt20 {
+            margin-top: 20px;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .bgw {
+            background: #fff;
+        }
+
+        .pd15 {
+            padding: 15px;
+        }
+
+        .w-40px {
+            width: 40px;
+        }
+
+        .bt-w-menu {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .bt-w-menu p {
+            padding: 10px 20px;
+            cursor: pointer;
+            margin: 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .bt-w-menu p.bgw {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .bt-w-con {
+            overflow-y: auto;
+            height: calc(100% - 50px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="bt-w-main">
+
+    <!-- ===== 顶部菜单 ===== -->
+    <div class="bt-w-menu">
+        <p class="bgw">总览</p>
+        <p>今日分析</p>
+    </div>
+
+    <div id="webEdit-con" class="bt-w-con pd15">
+
+        <!-- ===== 总览内容 ===== -->
+        <div class="content-container" id="overview-actual-content" style="display:block;">
+
+            <!-- 统计卡片 -->
+            <div class="stats-container">
+                <!-- 流量 -->
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span class="dot"></span> 流量
+                    </div>
+                    <div class="stat-value">0 B</div>
+                    <div class="stat-comparison">
+                        昨日 0 B<br>
+                        前日 0 B
+                    </div>
+                </div>
+                <!-- 请求数 -->
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span class="dot"></span> 请求数
+                    </div>
+                    <div class="stat-value">0</div>
+                    <div class="stat-comparison">
+                        昨日 0<br>
+                        前日 0
+                    </div>
+                </div>
+                <!-- IP -->
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span class="dot"></span> IP
+                    </div>
+                    <div class="stat-value">0</div>
+                    <div class="stat-comparison">
+                        昨日 0<br>
+                        前日 0
+                    </div>
+                </div>
+                <!-- UV -->
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span class="dot"></span> UV
+                    </div>
+                    <div class="stat-value">0</div>
+                    <div class="stat-comparison">
+                        昨日 0<br>
+                        前日 0
+                    </div>
+                </div>
+                <!-- PV -->
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span class="dot"></span> PV
+                    </div>
+                    <div class="stat-value">0</div>
+                    <div class="stat-comparison">
+                        昨日 0<br>
+                        前日 0
+                    </div>
+                </div>
+                <!-- 刷新 + Logo -->
+                <div class="stat-refresh">
+                    <a class="btlink flex items-center refresh-overview" href="javascript:;">
+                        <i class="glyphicon glyphicon-refresh" style="transform:translateX(-50%)"></i>
+                        <span>刷新</span>
+                    </a>
+                    <img data-v-afbd92c3=""
+                         src="/static/icons/logo-green.svg"
+                         alt="logo-white"
+                         width="40"
+                         height="40"
+                         class="w-40px"
+                         onerror='this.onerror=null,this.src="/static/favicon.ico"'>
+                </div>
+            </div>
+
+            <!-- 今日网站排名TOP5 -->
+            <div class="chart-section">
+                <div class="chart-section-header">
+                    <h2>今日网站排名TOP5</h2>
+                    <div class="flex" style="gap:10px">
+                        <!-- 排序切换 -->
+                        <div class="chart-tabs sort-tabs">
+                            <div class="chart-tab active" data-tab="desc">降序</div>
+                            <div class="chart-tab" data-tab="asc">升序</div>
+                        </div>
+                        <!-- 指标切换 -->
+                        <div class="chart-tabs today-type-tabs">
+                            <div class="chart-tab" data-tab="ip">IP</div>
+                            <div class="chart-tab" data-tab="uv">UV</div>
+                            <div class="chart-tab" data-tab="pv">PV</div>
+                            <div class="chart-tab" data-tab="request">请求数</div>
+                            <div class="chart-tab active" data-tab="traffic">流量</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="today-chart" class="chart-container">图表加载中...</div>
+            </div>
+
+            <!-- 近7天统计数据 -->
+            <div class="chart-section mt10">
+                <div class="chart-section-header">
+                    <h2>近7天统计数据</h2>
+                    <div class="chart-tabs seven-day-type-tabs">
+                        <div class="chart-tab" data-tab="ip">IP</div>
+                        <div class="chart-tab" data-tab="uv">UV</div>
+                        <div class="chart-tab" data-tab="pv">PV</div>
+                        <div class="chart-tab" data-tab="request">请求数</div>
+                        <div class="chart-tab active" data-tab="traffic">流量</div>
+                    </div>
+                </div>
+                <div id="seven-chart" class="chart-container">图表加载中...</div>
+            </div>
+
+            <!-- 底部提示 -->
+            <div class="mt20">
+                <div>
+                    此为简易网站数据统计，如需更详细的数据详情，请使用
+                    <a class="btlink openMonitor" href="javascript:;">网站监控报表</a>
+                </div>
+                <div>
+                    立即查看网站监控报表的全部能力
+                    <a class="btlink" target="_blank" href="https://www.bt.cn/new/product_website_total.html">&gt;&gt;点我跳转</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 今日分析内容 ===== -->
+        <div class="content-container" id="today-analysis-content">
+            <div id="today-analysis-table"></div>
+            <div class="mt20">
+                <div>
+                    此为简易网站数据统计，如需更详细的数据详情，请使用
+                    <a class="btlink openMonitor" href="javascript:;">网站监控报表</a>
+                </div>
+                <div>
+                    立即查看网站监控报表的全部能力
+                    <a class="btlink" target="_blank" href="https://www.bt.cn/new/product_website_total.html">&gt;&gt;点我跳转</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 骨架屏（加载占位） ===== -->
+        <div class="skeleton-container" id="overview-skeleton">
+            <div class="stats-skeleton">
+                <div class="stat-item-skeleton">
+                    <div class="stat-label-skeleton"></div>
+                    <div class="stat-value-skeleton"></div>
+                    <div class="stat-comparison-skeleton">
+                        <div class="stat-comparison-line-skeleton"></div>
+                        <div class="stat-comparison-line-skeleton"></div>
+                    </div>
+                </div>
+                <div class="stat-item-skeleton">
+                    <div class="stat-label-skeleton"></div>
+                    <div class="stat-value-skeleton"></div>
+                    <div class="stat-comparison-skeleton">
+                        <div class="stat-comparison-line-skeleton"></div>
+                        <div class="stat-comparison-line-skeleton"></div>
+                    </div>
+                </div>
+                <div class="stat-item-skeleton">
+                    <div class="stat-label-skeleton"></div>
+                    <div class="stat-value-skeleton"></div>
+                    <div class="stat-comparison-skeleton">
+                        <div class="stat-comparison-line-skeleton"></div>
+                        <div class="stat-comparison-line-skeleton"></div>
+                    </div>
+                </div>
+                <div class="stat-item-skeleton">
+                    <div class="stat-label-skeleton"></div>
+                    <div class="stat-value-skeleton"></div>
+                    <div class="stat-comparison-skeleton">
+                        <div class="stat-comparison-line-skeleton"></div>
+                        <div class="stat-comparison-line-skeleton"></div>
+                    </div>
+                </div>
+                <div class="stat-item-skeleton">
+                    <div class="stat-label-skeleton"></div>
+                    <div class="stat-value-skeleton"></div>
+                    <div class="stat-comparison-skeleton">
+                        <div class="stat-comparison-line-skeleton"></div>
+                        <div class="stat-comparison-line-skeleton"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-skeleton">
+                <div class="chart-header-skeleton">
+                    <div class="chart-title-skeleton"></div>
+                    <div class="chart-tabs-skeleton">
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                    </div>
+                </div>
+                <div class="chart-container-skeleton"></div>
+            </div>
+
+            <div class="chart-skeleton mt20">
+                <div class="chart-header-skeleton">
+                    <div class="chart-title-skeleton"></div>
+                    <div class="chart-tabs-skeleton">
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                        <div class="chart-tab-skeleton"></div>
+                    </div>
+                </div>
+                <div class="chart-container-skeleton"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // ================================================================
+    //  JavaScript 主逻辑
+    // ================================================================
+
+    !(function() {
+        // ---- modulepreload polyfill ----
+        const link = document.createElement("link").relList;
+        if (!(link && link.supports && link.supports("modulepreload"))) {
+            for (const el of document.querySelectorAll('link[rel="modulepreload"]')) {
+                preload(el);
+            }
+            new MutationObserver(function(mutations) {
+                for (const mutation of mutations) {
+                    if (mutation.type === "childList") {
+                        for (const node of mutation.addedNodes) {
+                            if (node.tagName === "LINK" && node.rel === "modulepreload") {
+                                preload(node);
+                            }
+                        }
+                    }
+                }
+            }).observe(document, { childList: true, subtree: true });
+        }
+
+        function preload(link) {
+            if (link.ep) return;
+            link.ep = true;
+            const options = {};
+            if (link.integrity) options.integrity = link.integrity;
+            if (link.referrerPolicy) options.referrerPolicy = link.referrerPolicy;
+            if (link.crossOrigin === "use-credentials") {
+                options.credentials = "include";
+            } else if (link.crossOrigin === "anonymous") {
+                options.credentials = "omit";
+            } else {
+                options.credentials = "same-origin";
+            }
+            fetch(link.href, options);
+        }
+
+        // ---- 主插件对象 ----
+        const plugin = {
+            plugin_name: "site_total",
+            data: {
+                sortOrder: "desc",
+                todayType: "traffic",
+                sevenType: "traffic",
+                metricLabelMap: {
+                    ip: "IP",
+                    uv: "UV",
+                    pv: "PV",
+                    request: "请求数",
+                    traffic: "流量"
+                }
+            },
+            dataCache: null,
+            todayChartInstance: null,
+            chartInstance: null,
+
+            init: function() {
+                const self = this;
+
+                // 顶部菜单切换
+                $(".bt-w-menu p").click(function() {
+                    const index = $(this).index();
+                    $(this).addClass("bgw").siblings().removeClass("bgw");
+
+                    if (index === 0) {
+                        // 总览
+                        $(".skeleton-container").show().siblings().hide();
+                        self.render_overview();
+                    } else {
+                        // 今日分析
+                        $(".content-container").eq(index).show().siblings().hide();
+                        self.render_today();
+                    }
+                });
+
+                // 默认选中"总览"
+                $(".bt-w-menu p").eq(0).click();
+
+                // 弹窗样式修正
+                $(".layui-layer-page").css({
+                    width: "1200px",
+                    top: ($(window).height() - $(".layui-layer-page").height()) / 2 + "px"
+                });
+
+                // 排序切换
+                $(".sort-tabs .chart-tab").click(function() {
+                    const tab = $(this).data("tab");
+                    $(this).addClass("active").siblings().removeClass("active");
+                    self.data.sortOrder = tab;
+                    self.render_overview();
+                });
+
+                // 今日指标切换
+                $(".today-type-tabs .chart-tab").click(function() {
+                    const tab = $(this).data("tab");
+                    $(this).addClass("active").siblings().removeClass("active");
+                    self.data.todayType = tab;
+                    self.render_overview();
+                });
+
+                // 近7天指标切换
+                $(".seven-day-type-tabs .chart-tab").click(function() {
+                    const tab = $(this).data("tab");
+                    $(this).addClass("active").siblings().removeClass("active");
+                    self.data.sevenType = tab;
+                    self.render_seven_chart();
+                });
+
+                // 刷新按钮
+                $(".refresh-overview").click(function() {
+                    self.render_overview();
+                });
+
+                // 打开监控报表
+                $(".openMonitor").click(function() {
+                    if (self.dataCache.is_pay) {
+                        if (window.plugin_view) {
+                            window.plugin_view.renderPlugin({
+                                pluginTitle: "网站监控报表",
+                                pluginName: "monitor",
+                                pluginBuilt: 0
+                            });
+                            $(".layui-layer-shade").eq(0).remove();
+                            $(".layui-layer-page").eq(0).remove();
+                        }
+                    } else {
+                        bt_tools.msg({
+                            status: false,
+                            msg: "网站监控报表未安装"
+                        });
+                    }
+                });
+            },
+
+            // ---- 渲染总览 ----
+            render_overview: function() {
+                const self = this;
+                bt_tools.send({
+                    url: "/plugin?action=a&name=site_total&s=get_overview",
+                    data: {
+                        order: self.data.todayType,
+                        sort: self.data.sortOrder
+                    }
+                }, function(response) {
+                    self.dataCache = response;
+                    // 如果当前选中的是"总览"，显示内容
+                    if ($(".bt-w-menu p.bgw").index() === 0) {
+                        $(".content-container").eq(0).show().siblings().hide();
+                    }
+                    self.updateStatsDisplay();
+                    self.render_today_chart();
+                    self.render_seven_chart();
+                }, "获取概览数据");
+            },
+
+            // ---- 确保 ECharts 加载 ----
+            checkEchartsLoaded: function(callback) {
+                if (window.echarts) {
+                    callback();
+                } else {
+                    $.ajax({
+                        url: "/static/js/echarts.min.js",
+                        dataType: "script",
+                        cache: true
+                    }).done(function() {
+                        callback();
+                    });
+                }
+            },
+
+            // ---- 更新统计卡片 ----
+            updateStatsDisplay: function() {
+                const now = bt.format_data(Date.now() / 1000, "yyyy-MM-dd");
+                const yesterday = bt.format_data((Date.now() - 86400000) / 1000, "yyyy-MM-dd");
+                const beforeYesterday = bt.format_data((Date.now() - 172800000) / 1000, "yyyy-MM-dd");
+
+                const todayData = this.dataCache?.list?.find(function(item) {
+                    return item.date === now;
+                });
+                const yesterdayData = this.dataCache?.list?.find(function(item) {
+                    return item.date === yesterday;
+                });
+                const beforeYesterdayData = this.dataCache?.list?.find(function(item) {
+                    return item.date === beforeYesterday;
+                });
+
+                const items = $(".stat-item");
+                if (items.length > 0) {
+                    const el = $(items[0]);
+                    el.find(".stat-value").text(window.ToSize(todayData?.traffic || 0));
+                    el.find(".stat-comparison").html(
+                        "昨日 " + window.ToSize(yesterdayData?.traffic || 0) +
+                        "<br>前日 " + window.ToSize(beforeYesterdayData?.traffic || 0)
+                    );
+                }
+
+                if (items.length > 1) {
+                    $(items[1]).find(".stat-value").text(todayData?.request || 0);
+                    $(items[1]).find(".stat-comparison").html(
+                        "昨日 " + (yesterdayData?.request || 0) +
+                        "<br>前日 " + (beforeYesterdayData?.request || 0)
+                    );
+                }
+
+                if (items.length > 2) {
+                    $(items[2]).find(".stat-value").text(todayData?.ip || 0);
+                    $(items[2]).find(".stat-comparison").html(
+                        "昨日 " + (yesterdayData?.ip || 0) +
+                        "<br>前日 " + (beforeYesterdayData?.ip || 0)
+                    );
+                }
+
+                if (items.length > 3) {
+                    $(items[3]).find(".stat-value").text(todayData?.uv || 0);
+                    $(items[3]).find(".stat-comparison").html(
+                        "昨日 " + (yesterdayData?.uv || 0) +
+                        "<br>前日 " + (beforeYesterdayData?.uv || 0)
+                    );
+                }
+
+                if (items.length > 4) {
+                    $(items[4]).find(".stat-value").text(todayData?.pv || 0);
+                    $(items[4]).find(".stat-comparison").html(
+                        "昨日 " + (yesterdayData?.pv || 0) +
+                        "<br>前日 " + (beforeYesterdayData?.pv || 0)
+                    );
+                }
+            },
+
+            // ---- 渲染今日排名图表 ----
+            render_today_chart: function() {
+                const self = this;
+                this.checkEchartsLoaded(function() {
+                    try {
+                        const dom = document.getElementById("today-chart");
+                        self.todayChartInstance = echarts.init(dom);
+
+                        // 准备数据
+                        let topData = [...self.dataCache.top].map(function(item) {
+                            return {
+                                name: item.name,
+                                value: item[self.data.todayType]
+                            };
+                        });
+
+                        // 排序
+                        topData.sort(function(a, b) {
+                            if (self.data.sortOrder === "desc") {
+                                return b.value - a.value;
+                            } else {
+                                return a.value - b.value;
+                            }
+                        });
+
+                        const names = topData.map(function(item) { return item.name; });
+                        const values = topData.map(function(item) { return item.value; });
+
+                        const option = {
+                            tooltip: {
+                                trigger: "axis",
+                                axisPointer: { type: "shadow" },
+                                formatter: function(params) {
+                                    const p = Array.isArray(params) ? params[0] : params;
+                                    const val = p.value;
+                                    const display = self.data.todayType === "traffic" ?
+                                        window.ToSize(val) : val;
+                                    return p.name + "<br/>" + p.seriesName + ": " + display;
+                                }
+                            },
+                            grid: {
+                                left: 140,
+                                right: 45,
+                                top: 36,
+                                bottom: 36
+                            },
+                            xAxis: {
+                                type: "value",
+                                axisLabel: {
+                                    formatter: function(value) {
+                                        return self.data.todayType === "traffic" ?
+                                            window.ToSize(value) : value;
+                                    },
+                                    color: "#666",
+                                    fontSize: 11
+                                },
+                                axisPointer: { type: "shadow" }
+                            },
+                            yAxis: {
+                                type: "category",
+                                data: names,
+                                axisLabel: {
+                                    color: "#666",
+                                    fontSize: 12
+                                }
+                            },
+                            series: [{
+                                name: self.data.metricLabelMap[self.data.todayType],
+                                type: "bar",
+                                barWidth: 14,
+                                itemStyle: { color: "#18a058" },
+                                data: values,
+                                label: {
+                                    show: true,
+                                    position: "right",
+                                    color: "#333",
+                                    fontSize: 12,
+                                    formatter: function(params) {
+                                        return self.data.todayType === "traffic" ?
+                                            window.ToSize(params.value) : params.value;
+                                    }
+                                }
+                            }]
+                        };
+
+                        self.todayChartInstance.setOption(option);
+
+                        $(window).resize(function() {
+                            if (self.todayChartInstance) {
+                                self.todayChartInstance.resize();
+                            }
+                        });
+
+                    } catch (e) {
+                        console.log("ECharts 渲染错误:", e);
+                    }
+                });
+            },
+
+            // ---- 渲染近7天趋势图 ----
+            render_seven_chart: function() {
+                const self = this;
+                this.checkEchartsLoaded(function() {
+                    try {
+                        const dom = document.getElementById("seven-chart");
+                        const sortedList = [...self.dataCache.list].sort(function(a, b) {
+                            return new Date(a.date).getTime() - new Date(b.date).getTime();
+                        });
+
+                        const dates = sortedList.map(function(item) { return item.date; });
+                        const values = sortedList.map(function(item) {
+                            return item[self.data.sevenType];
+                        });
+
+                        self.chartInstance = echarts.init(dom);
+
+                        const option = {
+                            tooltip: {
+                                trigger: "axis",
+                                axisPointer: {
+                                    type: "cross",
+                                    crossStyle: { color: "#999" }
+                                },
+                                formatter: function(params) {
+                                    const p = Array.isArray(params) ? params[0] : params;
+                                    const val = p.value;
+                                    const display = self.data.sevenType === "traffic" ?
+                                        window.ToSize(val) : val;
+                                    return p.name + "<br/>" + p.seriesName + ": " + display;
+                                }
+                            },
+                            grid: {
+                                left: "3%",
+                                right: "4%",
+                                bottom: "3%",
+                                containLabel: true
+                            },
+                            xAxis: {
+                                type: "category",
+                                data: dates,
+                                axisPointer: { type: "shadow" }
+                            },
+                            yAxis: {
+                                type: "value",
+                                axisLabel: {
+                                    formatter: function(value) {
+                                        return self.data.sevenType === "traffic" ?
+                                            window.ToSize(value) : value;
+                                    },
+                                    color: "#666",
+                                    fontSize: 11
+                                }
+                            },
+                            series: [{
+                                name: self.data.metricLabelMap[self.data.sevenType],
+                                type: "line",
+                                smooth: true,
+                                itemStyle: { color: "#18A058" },
+                                lineStyle: { color: "#18A058" },
+                                data: values,
+                                label: {
+                                    show: true,
+                                    position: "top",
+                                    color: "#333",
+                                    fontSize: 12,
+                                    barWidth: 14,
+                                    formatter: function(params) {
+                                        return self.data.sevenType === "traffic" ?
+                                            window.ToSize(params.value) : params.value;
+                                    }
+                                }
+                            }]
+                        };
+
+                        self.chartInstance.setOption(option);
+
+                        $(window).resize(function() {
+                            if (self.chartInstance) {
+                                self.chartInstance.resize();
+                            }
+                        });
+
+                    } catch (e) {
+                        console.log("ECharts 渲染错误:", e);
+                    }
+                });
+            },
+
+            // ---- 渲染今日分析表格 ----
+            render_today: function() {
+                const self = this;
+                $("#today-analysis-table").empty();
+
+                bt_tools.table({
+                    el: "#today-analysis-table",
+                    url: "/plugin?action=a&name=site_total&s=get_today_stats",
+                    load: true,
+                    default: "暂无数据",
+                    height: "500",
+                    param: {},
+                    dataVerify: false,
+                    dataFilter: function(response) {
+                        self.dataCache.is_pay = response.is_pay;
+                        return {
+                            data: response.data,
+                            page: response.page
+                        };
+                    },
+                    column: [
+                        { fid: "name", title: "网站名称" },
+                        {
+                            fid: "traffic",
+                            title: "流量",
+                            template: function(row) {
+                                return "<span>" + window.ToSize(row.traffic) + "</span>";
+                            }
+                        },
+                        { fid: "request", title: "请求数" },
+                        { fid: "ip", title: "IP" },
+                        { fid: "uv", title: "UV" },
+                        { fid: "pv", title: "PV" }
+                    ],
+                    tootls: [{
+                        type: "page",
+                        positon: ["right", "bottom"],
+                        pageParam: "p",
+                        page: 1,
+                        numberParam: "rows",
+                        number: 10,
+                        numberList: [10, 20, 50, 100, 200],
+                        numberStatus: true,
+                        jump: false
+                    }]
+                });
+            }
+        };
+
+        // ---- 启动 ----
+        plugin.init();
+
+    })();
+</script>
+
+</body>
+</html>

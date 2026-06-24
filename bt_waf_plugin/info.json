@@ -1,0 +1,16 @@
+{
+  "title": "BT-WAF 网站防火墙 By Joseph",
+  "tip": "lib",
+  "name": "bt_waf",
+  "type": "免费应用",
+  "ps": "基于宝塔的网站防火墙,nginx版本推荐使用 <Nginx openresty> 版本，支持多站点管理，实时访问监控",
+  "checks": ["nginx"],
+  "author": "BT-WAF Joseph",
+  "home": "https://github.com/",
+  "date": "2026-06-22",
+  "default": false,
+  "display": 0,
+  "versions": "1.0.1"
+
+
+}
